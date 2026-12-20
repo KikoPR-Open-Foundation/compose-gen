@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -67,31 +68,26 @@ func LoadServices(fs embed.FS) ([]ServiceItem, error) {
 			label = key
 		}
 
-		// Inspect image, ports, env from raw.Services
-		var image string
+		// Each template holds one service. GenerateCompose adds its key later.
+		image, _ := raw.Services["image"].(string)
 		var ports []string
 		var envVars []string
-
-		for _, v := range raw.Services {
-			if vMap, ok := v.(map[string]interface{}); ok {
-				if img, ok := vMap["image"].(string); ok {
-					image = img
-				}
-				if pList, ok := vMap["ports"].([]interface{}); ok {
-					for _, p := range pList {
-						ports = append(ports, fmt.Sprintf("%v", p))
-					}
-				}
-				if envList, ok := vMap["environment"].([]interface{}); ok {
-					for _, e := range envList {
-						envVars = append(envVars, fmt.Sprintf("%v", e))
-					}
-				} else if envMap, ok := vMap["environment"].(map[string]interface{}); ok {
-					for k := range envMap {
-						envVars = append(envVars, k)
-					}
-				}
+		if values, ok := raw.Services["ports"].([]interface{}); ok {
+			for _, port := range values {
+				ports = append(ports, fmt.Sprint(port))
 			}
+		}
+		switch env := raw.Services["environment"].(type) {
+		case []interface{}:
+			for _, value := range env {
+				name, _, _ := strings.Cut(fmt.Sprint(value), "=")
+				envVars = append(envVars, name)
+			}
+		case map[string]interface{}:
+			for name := range env {
+				envVars = append(envVars, name)
+			}
+			sort.Strings(envVars)
 		}
 
 		// Map known extra files scaffolded
