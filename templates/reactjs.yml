@@ -1,0 +1,18 @@
+name: "React.js (Vite: 5173)"
+services:
+  image: node:24-alpine
+  working_dir: /app
+  ports:
+    - "127.0.0.1:5173:5173"
+  volumes:
+    - ./reactjs:/app
+    - /app/node_modules
+  environment:
+    NODE_ENV: development
+    CHOKIDAR_USEPOLLING: "true"
+  command:
+    - sh
+    - -ec
+    - |
+      if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      exec npm run dev -- --host 0.0.0.0 --port 5173 --strictPort

@@ -4,6 +4,11 @@ This document tracks all services added or updated in **Compose Gen** based on t
 
 ---
 
+## Unreleased
+
+- Add Next.js and React (Vite) development templates with local ports and source mounts.
+- Show the image, ports and environment names from each service in the TUI inspector.
+
 ## Version 1.5.0 (`feature/cgen-6/add-grafana-k6`)
 
 - **Release Date:** November 3, 2026

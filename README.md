@@ -23,6 +23,8 @@ An interactive CLI tool written in Go to quickly generate and compose `docker-co
 | **Apache ActiveMQ Artemis** | Message Broker | `8161` (Web Console), `61616` (JMS/Core), `5672` (AMQP), `1883` (MQTT), `61613` (STOMP) | User: `admin`<br>Password: `adminpassword` |
 | **Cloudflare Tunnel** | Ingress / Secure Tunnel | Outbound Tunnel (No exposed host ports) | Exposes local services via HTTPS (`*.trycloudflare.com`); auto-syncs `APP_BASE_URL` to `configs/.env` |
 | **Mailpit** | Email Testing / SMTP | `1025` (SMTP), `8025` (Web UI) | Local webmail inbox for testing |
+| **Next.js** | Frontend | `3000` | Next.js dev server from `./nextjs` |
+| **React.js** | Frontend | `5173` | Vite dev server from `./reactjs` |
 | **MinIO** | S3 Object Storage | `9000` (S3 API), `9001` (Web Console) | User: `minioadmin`<br>Password: `minioadminpassword` |
 | **Nginx** | Reverse Proxy / Web Server | `80` (HTTP) | Includes auto-generated `configs/nginx.conf` & `./html` volume |
 | **OpenTelemetry Collector** | Observability / Telemetry | `4317` (OTLP gRPC), `4318` (OTLP HTTP), `8888` (Metrics), `13133` (Health) | Includes auto-generated `configs/otel-collector-config.yaml` |
@@ -30,6 +32,16 @@ An interactive CLI tool written in Go to quickly generate and compose `docker-co
 | **Redis** | In-Memory Cache / KV Store | `6379` | Persistent volume enabled |
 
 ---
+
+### Frontend development
+
+Place an existing npm app in `nextjs/` or `reactjs/` beside the generated Compose file.
+Its `package.json` needs a `dev` script that runs `next dev` or `vite`, respectively.
+Select either or both services in the TUI or with `--plain`, then run `compose-gen up`.
+Open http://localhost:3000 for Next.js or http://localhost:5173 for React.
+
+Both containers mount the source for live updates and keep Linux dependencies in
+separate volumes. Startup runs `npm ci` with a lockfile or `npm install` without one.
 
 ## Prerequisites
 
@@ -107,6 +119,8 @@ compose-gen help    # View available commands
 │   ├── activemq.yml
 │   ├── cloudflared.yml
 │   ├── mailpit.yml
+│   ├── nextjs.yml
+│   ├── reactjs.yml
 │   ├── minio.yml
 │   ├── nginx.yml
 │   ├── otel.yml
