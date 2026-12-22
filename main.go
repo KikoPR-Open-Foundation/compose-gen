@@ -37,6 +37,26 @@ func scaffoldExtraFiles(selected []ServiceOptions) {
 
 	reader := bufio.NewReader(os.Stdin)
 	for _, s := range selected {
+
+
+		if s.Key == "reactjs" || s.Key =="nextjs"{
+				scaffolded, preserved, err := tui.ScaffoldFrontendApp(templatesFS, s.Key)
+
+				if err != nil {
+					fmt.Println("Error scaffolding "+s.Key+" starter app:", err)
+					continue
+				}
+
+				for _, f := range scaffolded{
+					fmt.Println("Generated " + f)
+				}
+
+				for _, f := range preserved{
+					fmt.Println("Preserved " + f)
+				}
+		}
+
+
 		if s.Key == "nginx" {
 			targetConfig := "configs/nginx.conf"
 

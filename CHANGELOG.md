@@ -4,6 +4,14 @@ This document tracks all services added or updated in **Compose Gen** based on t
 
 ---
 
+## Unreleased
+
+- Add Next.js and React (Vite) development templates with local ports and source mounts.
+- Show the image, ports and environment names from each service in the TUI inspector.
+- Add fail-fast `package.json` guard in `templates/nextjs.yml` and `templates/reactjs.yml` so containers exit with a clear message when `package.json` is missing.
+- Add starter app scaffolding (`templates/configs/nextjs/`, `templates/configs/reactjs/`) via `tui.ScaffoldFrontendApp`, creating files only when `<service>/package.json` does not exist and preserving existing user apps in both TUI and `--plain` modes.
+- Expand `frontend_test.go` to verify the `package.json` guard, starter app scaffolding, and preservation of existing `package.json` files.
+
 ## Version 1.5.0 (`feature/cgen-6/add-grafana-k6`)
 
 - **Release Date:** November 3, 2026
