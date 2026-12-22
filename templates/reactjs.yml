@@ -14,5 +14,10 @@ services:
     - sh
     - -ec
     - |
+      if [ ! -f package.json ]; then
+        echo "No package.json found in /app. Add your app files to ./reactjs and restart." >&2
+        exit 1
+      fi
       if [ -f package-lock.json ]; then npm ci; else npm install; fi
       exec npm run dev -- --host 0.0.0.0 --port 5173 --strictPort
+      

@@ -7,7 +7,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-
+	iofs "io/fs"
+	"path"
 	"gopkg.in/yaml.v3"
 )
 
@@ -101,7 +102,15 @@ func LoadServices(fs embed.FS) ([]ServiceItem, error) {
 			extraFiles = append(extraFiles, "configs/otel-collector-config.yaml")
 		case "cloudflared":
 			extraFiles = append(extraFiles, "configs/.env")
+
+		case "reactjs":
+			extraFiles =  append(extraFiles, "reactjs/package.json", "reactjs/src/App.jsx")
+
+		case "nextjs" :
+			extraFiles = append(extraFiles, "nextjs/package.json" , "nextjs/app/page.jsx")
 		}
+
+		
 
 		items = append(items, ServiceItem{
 			Key:        key,
@@ -117,6 +126,59 @@ func LoadServices(fs embed.FS) ([]ServiceItem, error) {
 	}
 
 	return items, nil
+}
+
+// function to scaffold frontend frameworks ( react js and next js for now , we check if the package.json is empty or not to start scaffolding)
+func ScaffoldFrontendApp(fs embed.FS, key string)(scaffolded[] string, preserved []string, err error){
+	
+	targetPkg := filepath.Join(key, "package.json")
+
+	if _,statErr := os.Stat(targetPkg); statErr == nil{
+		return nil, []string{filepath.ToSlash(targetPkg)}, nil
+	}
+
+	root:= path.Join("templates", "configs", key)
+	walkErr := iofs.WalkDir(fs, root, func(p string , d iofs.DirEntry, wErr error) error{
+		if wErr != nil {
+			return wErr
+		}
+
+		if d.IsDir(){
+			return nil
+		}
+
+		rel := strings.TrimPrefix(p, root+"/")
+		dest:= filepath.Join(key , filepath.FromSlash(rel))
+
+		if _, statErr := os.Stat(dest); statErr == nil {
+			preserved = append(preserved, filepath.ToSlash(dest))
+			return nil
+		}
+
+		data, readErr := fs.ReadFile(p)
+		if readErr != nil {
+			return readErr
+		}
+
+		if mkErr := os.MkdirAll(filepath.Dir(dest) , 0755); mkErr != nil {
+			return mkErr
+		}
+
+
+		if writeErr := os.WriteFile(dest, data, 0644); writeErr != nil {
+			return writeErr
+		}
+
+		scaffolded = append(scaffolded, filepath.ToSlash(dest))
+		return nil
+	})
+
+	if walkErr != nil {
+		return scaffolded, preserved, walkErr
+	}
+
+	return scaffolded, preserved, nil
+	
 }
 
 // GenerateCompose writes the docker-compose.yml and scaffolds extra files
@@ -238,6 +300,17 @@ func GenerateCompose(fs embed.FS, selected []ServiceItem, mergeWithExisting bool
 					log.FilesScaffolded = append(log.FilesScaffolded, targetEnv)
 				}
 			}
+
+		case "reactjs" , "nextjs":
+			scaffolded, preserved, err := ScaffoldFrontendApp(fs, s.Key)
+			
+			if err != nil {
+				log.Error = fmt.Errorf("failed to scaffold %s starter app: %w" ,s.Key , err)
+				return log
+			}
+
+			log.FilesScaffolded = append(log.FilesScaffolded, scaffolded...)
+			log.ExistingPreserved = append(log.ExistingPreserved, preserved...)
 		}
 	}
 
