@@ -1,4 +1,5 @@
 name: "MinIO S3 Object Storage (API: 9000, Web Console: 9001)"
+category: "Storage"
 services:
   image: minio/minio:latest
   command: server /data --console-address ":9001"

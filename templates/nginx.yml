@@ -1,4 +1,5 @@
 name: Nginx Web Server (Port 80)
+category: "Observability / Tools"
 services:
   image: nginx:alpine
   ports:

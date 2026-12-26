@@ -1,4 +1,5 @@
 name: "Grafana-K6 Load Testing (Web UI: 5665)"
+category: "Observability / Tools"
 services:
   image: grafana/k6:latest
   container_name: k6_load_test

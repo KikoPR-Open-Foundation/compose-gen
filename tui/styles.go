@@ -45,6 +45,10 @@ var (
 	ListContainerStyle = lipgloss.NewStyle().
 				Padding(0, 1)
 
+	CategoryHeaderStyle = lipgloss.NewStyle().
+				Foreground(ColorSecondary).
+				Bold(true)
+
 	CursorStyle = lipgloss.NewStyle().
 			Foreground(ColorAccent).
 			Bold(true)

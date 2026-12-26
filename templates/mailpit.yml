@@ -1,4 +1,5 @@
 name: "Mailpit SMTP & Web UI (SMTP: 1025, Web: 8025)"
+category: "Observability / Tools"
 services:
   image: axllent/mailpit:latest
   ports:

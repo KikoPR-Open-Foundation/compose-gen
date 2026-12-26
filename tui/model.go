@@ -293,6 +293,10 @@ func (m Model) viewSelect() string {
 	// Render Service List (Left column)
 	var listItems []string
 	for i, item := range m.services {
+		// Headers are view-only; the cursor indexes real services.
+		if i == 0 || item.Category != m.services[i-1].Category {
+			listItems = append(listItems, CategoryHeaderStyle.Render(item.Category))
+		}
 		cursor := "  "
 		isCurrent := i == m.cursor
 		if isCurrent {
