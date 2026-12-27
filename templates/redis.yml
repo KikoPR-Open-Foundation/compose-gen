@@ -1,4 +1,5 @@
 name: Redis Cache (Port 6379)
+category: "Database"
 services:
   image: redis:alpine
   ports:

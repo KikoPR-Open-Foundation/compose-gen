@@ -85,6 +85,11 @@ Run the tool without arguments in the directory where you want your `docker-comp
 compose-gen
 ```
 
+The Bubble Tea service picker groups services by category. Navigate between
+services with the arrow keys or `j`/`k`; category headers are not selectable.
+Template authors may set the optional top-level `category` field; omitted or
+blank categories appear under **Other**. The `--plain` selection is unchanged.
+
 #### Selection Syntax
 - **Single item**: `2`
 - **Multiple items**: `1, 3, 5` (comma-separated)

@@ -1,4 +1,5 @@
 name: "React.js (Vite: 5173)"
+category: "Frontend"
 services:
   image: node:24-alpine
   working_dir: /app

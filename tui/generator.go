@@ -16,6 +16,7 @@ import (
 type ServiceItem struct {
 	Key         string
 	Label       string
+	Category    string
 	Services    map[string]interface{}
 	Volumes     map[string]interface{}
 	Image       string
@@ -35,8 +36,8 @@ type GenerationLog struct {
 }
 
 // LoadServices parses all templates from the embedded filesystem
-func LoadServices(fs embed.FS) ([]ServiceItem, error) {
-	entries, err := fs.ReadDir("templates")
+func LoadServices(fs iofs.FS) ([]ServiceItem, error) {
+	entries, err := iofs.ReadDir(fs, "templates")
 	if err != nil {
 		return nil, err
 	}
@@ -48,13 +49,14 @@ func LoadServices(fs embed.FS) ([]ServiceItem, error) {
 			continue
 		}
 
-		data, err := fs.ReadFile("templates/" + entry.Name())
+		data, err := iofs.ReadFile(fs, "templates/" + entry.Name())
 		if err != nil {
 			continue
 		}
 
 		var raw struct {
 			Name     string                 `yaml:"name"`
+			Category string                 `yaml:"category"`
 			Services map[string]interface{} `yaml:"services"`
 			Volumes  map[string]interface{} `yaml:"volumes"`
 		}
@@ -67,6 +69,11 @@ func LoadServices(fs embed.FS) ([]ServiceItem, error) {
 		label := raw.Name
 		if label == "" {
 			label = key
+		}
+
+		category := strings.TrimSpace(raw.Category)
+		if category == "" {
+			category = "Other"
 		}
 
 		// Each template holds one service. GenerateCompose adds its key later.
@@ -115,6 +122,7 @@ func LoadServices(fs embed.FS) ([]ServiceItem, error) {
 		items = append(items, ServiceItem{
 			Key:        key,
 			Label:      label,
+			Category:   category,
 			Services:   raw.Services,
 			Volumes:    raw.Volumes,
 			Image:      image,
@@ -124,6 +132,20 @@ func LoadServices(fs embed.FS) ([]ServiceItem, error) {
 			Selected:   false,
 		})
 	}
+
+	// Keep the fallback last and keep service keys ordered within each category.
+	sort.SliceStable(items, func(i, j int) bool {
+		if items[i].Category == items[j].Category {
+			return items[i].Key < items[j].Key
+		}
+		if items[i].Category == "Other" {
+			return false
+		}
+		if items[j].Category == "Other" {
+			return true
+		}
+		return items[i].Category < items[j].Category
+	})
 
 	return items, nil
 }

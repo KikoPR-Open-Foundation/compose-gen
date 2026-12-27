@@ -1,4 +1,5 @@
 name: "Apache ActiveMQ Artemis (JMS: 61616, Web Console: 8161)"
+category: "Queue"
 services:
   image: apache/activemq-artemis:latest-alpine
   ports:

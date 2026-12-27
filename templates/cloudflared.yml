@@ -1,4 +1,5 @@
 name: "Cloudflare Tunnel"
+category: "Observability / Tools"
 services:
     image: cloudflare/cloudflared:latest
     container_name: standalone_cloudflared

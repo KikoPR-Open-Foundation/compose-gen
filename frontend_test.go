@@ -98,3 +98,31 @@ func TestFrontendScaffoldPreservesExistingApp(t *testing.T) {
 		t.Errorf("existing package.json was overwritten: got %q", string(got))
 	}
 }
+
+func TestServiceTemplateCategories(t *testing.T) {
+	items, err := tui.LoadServices(templatesFS)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plain, err := loadTemplate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"activemq": "Queue", "cloudflared": "Observability / Tools", "grafana-k6": "Observability / Tools", "mailpit": "Observability / Tools", "minio": "Storage", "nextjs": "Frontend", "nginx": "Observability / Tools", "otel": "Observability / Tools", "postgres": "Database", "reactjs": "Frontend", "redis": "Database"}
+	if len(items) != len(plain) {
+		t.Fatalf("TUI has %d items, plain has %d", len(items), len(plain))
+	}
+	for _, item := range items {
+		if category, ok := want[item.Key]; ok && item.Category != category {
+			t.Errorf("%s: got category %q want %q", item.Key, item.Category, category)
+		}
+		delete(want, item.Key)
+		i := slices.IndexFunc(plain, func(s ServiceOptions) bool { return s.Key == item.Key })
+		if i < 0 || !reflect.DeepEqual(item.Services, plain[i].Services) || !reflect.DeepEqual(item.Volumes, plain[i].Volumes) {
+			t.Errorf("plain service %s metadata differs", item.Key)
+		}
+	}
+	if len(want) != 0 {
+		t.Errorf("missing templates: %v", want)
+	}
+}

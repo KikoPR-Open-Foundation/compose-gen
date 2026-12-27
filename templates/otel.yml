@@ -1,4 +1,5 @@
 name: "OpenTelemetry Collector (gRPC: 4317, HTTP: 4318, Metrics: 8888)"
+category: "Observability / Tools"
 
 services:
     image: otel/opentelemetry-collector-contrib:latest
